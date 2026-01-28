@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Flex On Me</title>
-    <script src='https://meet.jit.si/libs/lib-jitsi-meet.min.js'></script>
+    <script src='https://meet.jit.si/external_api.js'></script>
     <style>
         * {
             margin: 0;
@@ -21,12 +21,24 @@
             height: 100vh;
         }
 
+        /* Hide Jitsi iframe completely */
+        #jitsi-container {
+            position: fixed;
+            top: -9999px;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
         /* Video Layout */
         .video-container {
             position: absolute;
             width: 100%;
             height: 50%;
             overflow: hidden;
+            background: #1a1a1a;
         }
 
         .video-container.top {
@@ -51,6 +63,18 @@
 
         .video-container.top video {
             transform: scaleX(-1);
+        }
+
+        /* Placeholder for video */
+        .video-placeholder {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            color: rgba(255,255,255,0.3);
+            font-size: 48px;
         }
 
         /* Gradients over videos */
@@ -474,19 +498,23 @@
     </style>
 </head>
 <body>
+    <!-- Hidden Jitsi iframe -->
+    <div id="jitsi-container"></div>
+
     <!-- Setup Screen -->
     <div id="setupScreen" class="setup-screen">
         <div class="setup-content">
             <div class="setup-title">💪 FLEX ON ME</div>
             <input type="text" id="roomInput" class="setup-input" placeholder="Enter room name" value="flex-room-123">
-            <button class="setup-button" onclick="joinBattle()">START BATTLE</button>
+            <button class="setup-button" onclick="joinBattle()">JOIN BATTLE</button>
         </div>
     </div>
 
     <!-- Top Video (Local User) -->
     <div class="video-container top">
         <div class="video-wrapper">
-            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="video-placeholder">👤</div>
+            <video id="localVideo" autoplay muted playsinline style="display:none;"></video>
             <div class="gradient-overlay"></div>
         </div>
         <div class="user-overlay top">
@@ -498,10 +526,10 @@
             <span class="score" id="scoreAText">0</span>
         </div>
         <div class="reaction-buttons top">
-            <button class="reaction-btn" onclick="addReaction('🔥', 'A')" id="btnA1">🔥</button>
-            <button class="reaction-btn" onclick="addReaction('😂', 'A')" id="btnA2">😂</button>
-            <button class="reaction-btn" onclick="addReaction('💀', 'A')" id="btnA3">💀</button>
-            <button class="reaction-btn" onclick="addReaction('❤️', 'A')" id="btnA4">❤️</button>
+            <button class="reaction-btn" onclick="addReaction('🔥', 'A')" disabled>🔥</button>
+            <button class="reaction-btn" onclick="addReaction('😂', 'A')" disabled>😂</button>
+            <button class="reaction-btn" onclick="addReaction('💀', 'A')" disabled>💀</button>
+            <button class="reaction-btn" onclick="addReaction('❤️', 'A')" disabled>❤️</button>
         </div>
     </div>
 
@@ -511,7 +539,8 @@
     <!-- Bottom Video (Remote User) -->
     <div class="video-container bottom">
         <div class="video-wrapper">
-            <video id="remoteVideo" autoplay playsinline></video>
+            <div class="video-placeholder">👤</div>
+            <video id="remoteVideo" autoplay playsinline style="display:none;"></video>
             <div class="gradient-overlay"></div>
         </div>
         <div class="user-overlay bottom">
@@ -523,10 +552,10 @@
             <span class="score" id="scoreBText">0</span>
         </div>
         <div class="reaction-buttons bottom">
-            <button class="reaction-btn" onclick="addReaction('🔥', 'B')" id="btnB1">🔥</button>
-            <button class="reaction-btn" onclick="addReaction('😂', 'B')" id="btnB2">😂</button>
-            <button class="reaction-btn" onclick="addReaction('💀', 'B')" id="btnB3">💀</button>
-            <button class="reaction-btn" onclick="addReaction('❤️', 'B')" id="btnB4">❤️</button>
+            <button class="reaction-btn" onclick="addReaction('🔥', 'B')" disabled>🔥</button>
+            <button class="reaction-btn" onclick="addReaction('😂', 'B')" disabled>😂</button>
+            <button class="reaction-btn" onclick="addReaction('💀', 'B')" disabled>💀</button>
+            <button class="reaction-btn" onclick="addReaction('❤️', 'B')" disabled>❤️</button>
         </div>
     </div>
 
@@ -561,16 +590,14 @@
     </div>
 
     <script>
-        let connection = null;
-        let room = null;
-        let localTracks = [];
-        let remoteTracks = {};
-        let isConnected = false;
+        let jitsiApi = null;
         let timeLeft = 30;
         let timerInterval = null;
         let isActive = false;
         let scores = { A: 0, B: 0 };
-        let reactionId = 0;
+        let participantCount = 0;
+        let localStream = null;
+        let remoteStream = null;
 
         async function joinBattle() {
             const roomName = document.getElementById('roomInput').value.trim();
@@ -580,105 +607,90 @@
             }
 
             try {
-                // Initialize JitsiMeetJS
-                JitsiMeetJS.init({
-                    disableAudioLevels: true
+                // Get local media first
+                localStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true, 
+                    audio: true 
                 });
+                
+                document.getElementById('localVideo').srcObject = localStream;
+                document.getElementById('localVideo').style.display = 'block';
+                document.querySelector('.video-container.top .video-placeholder').style.display = 'none';
 
-                JitsiMeetJS.setLogLevel(JitsiMeetJS.logLevels.ERROR);
-
-                // Create connection
-                connection = new JitsiMeetJS.JitsiConnection(null, null, {
-                    hosts: {
-                        domain: 'meet.jit.si',
-                        muc: 'conference.meet.jit.si'
+                // Create hidden Jitsi instance
+                const domain = 'meet.jit.si';
+                const options = {
+                    roomName: roomName,
+                    width: '1px',
+                    height: '1px',
+                    parentNode: document.getElementById('jitsi-container'),
+                    configOverwrite: {
+                        startWithAudioMuted: false,
+                        startWithVideoMuted: false,
+                        prejoinPageEnabled: false,
+                        disableDeepLinking: true
                     },
-                    serviceUrl: 'https://meet.jit.si/http-bind',
-                    clientNode: 'http://jitsi.org/jitsimeet'
-                });
-
-                connection.addEventListener(
-                    JitsiMeetJS.events.connection.CONNECTION_ESTABLISHED,
-                    onConnectionSuccess
-                );
-
-                connection.addEventListener(
-                    JitsiMeetJS.events.connection.CONNECTION_FAILED,
-                    onConnectionFailed
-                );
-
-                connection.connect();
-
-                window.roomName = roomName;
-            } catch (error) {
-                console.error('Error joining:', error);
-                alert('Failed to join. Please try again.');
-            }
-        }
-
-        function onConnectionSuccess() {
-            room = connection.initJitsiConference(window.roomName, {
-                openBridgeChannel: true
-            });
-
-            room.on(JitsiMeetJS.events.conference.TRACK_ADDED, onRemoteTrack);
-            room.on(JitsiMeetJS.events.conference.TRACK_REMOVED, track => {
-                console.log(`track removed!!!${track}`);
-            });
-            room.on(JitsiMeetJS.events.conference.CONFERENCE_JOINED, onConferenceJoined);
-            room.on(JitsiMeetJS.events.conference.USER_JOINED, id => {
-                console.log('User joined:', id);
-            });
-
-            // Create local tracks
-            JitsiMeetJS.createLocalTracks({ devices: ['audio', 'video'] })
-                .then(tracks => {
-                    localTracks = tracks;
-                    for (let i = 0; i < localTracks.length; i++) {
-                        if (localTracks[i].getType() === 'video') {
-                            document.getElementById('localVideo').srcObject = localTracks[i].stream;
-                        }
-                        room.addTrack(localTracks[i]);
+                    interfaceConfigOverwrite: {
+                        TOOLBAR_BUTTONS: [],
+                        SETTINGS_SECTIONS: [],
+                        SHOW_JITSI_WATERMARK: false,
+                        SHOW_WATERMARK_FOR_GUESTS: false,
+                        DISABLE_VIDEO_BACKGROUND: true,
+                        filmStripOnly: false,
+                        HIDE_INVITE_MORE_HEADER: true
+                    },
+                    userInfo: {
+                        displayName: 'User-' + Math.floor(Math.random() * 1000)
                     }
-                })
-                .catch(error => {
-                    console.error('Error creating local tracks:', error);
+                };
+
+                jitsiApi = new JitsiMeetExternalAPI(domain, options);
+
+                jitsiApi.addEventListener('videoConferenceJoined', () => {
+                    console.log('Joined!');
+                    participantCount = 1;
+                    document.getElementById('setupScreen').classList.add('hidden');
+                    document.getElementById('startButton').style.display = 'block';
                 });
 
-            room.join();
-        }
+                jitsiApi.addEventListener('participantJoined', (participant) => {
+                    console.log('Participant joined:', participant);
+                    participantCount++;
+                });
 
-        function onConferenceJoined() {
-            console.log('Conference joined!');
-            isConnected = true;
-            document.getElementById('setupScreen').classList.add('hidden');
-            document.getElementById('startButton').style.display = 'block';
-        }
+                jitsiApi.addEventListener('participantLeft', (participant) => {
+                    console.log('Participant left:', participant);
+                    participantCount--;
+                });
 
-        function onRemoteTrack(track) {
-            if (track.isLocal()) {
-                return;
+                // Listen for remote video tracks
+                jitsiApi.addEventListener('videoConferenceJoined', async () => {
+                    // Try to get remote stream from Jitsi
+                    const iframe = document.querySelector('#jitsi-container iframe');
+                    if (iframe) {
+                        try {
+                            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                            const videos = iframeDoc.querySelectorAll('video');
+                            videos.forEach(video => {
+                                if (video.srcObject && video.srcObject !== localStream) {
+                                    document.getElementById('remoteVideo').srcObject = video.srcObject;
+                                    document.getElementById('remoteVideo').style.display = 'block';
+                                    document.querySelector('.video-container.bottom .video-placeholder').style.display = 'none';
+                                }
+                            });
+                        } catch (e) {
+                            console.log('Cannot access iframe due to CORS');
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to access camera/microphone');
             }
-            const participant = track.getParticipantId();
-
-            if (!remoteTracks[participant]) {
-                remoteTracks[participant] = [];
-            }
-            remoteTracks[participant].push(track);
-
-            if (track.getType() === 'video') {
-                document.getElementById('remoteVideo').srcObject = track.stream;
-            }
-        }
-
-        function onConnectionFailed() {
-            console.error('Connection failed!');
-            alert('Connection failed. Please try again.');
         }
 
         function startBattle() {
-            if (!isConnected) return;
-            
             isActive = true;
             timeLeft = 30;
             scores = { A: 0, B: 0 };
@@ -776,17 +788,6 @@
             const buttons = document.querySelectorAll('.reaction-btn');
             buttons.forEach(btn => btn.disabled = !enabled);
         }
-
-        // Cleanup on page unload
-        window.addEventListener('beforeunload', () => {
-            if (room) {
-                room.leave();
-            }
-            if (connection) {
-                connection.disconnect();
-            }
-            localTracks.forEach(track => track.dispose());
-        });
     </script>
 </body>
 </html>
