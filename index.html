@@ -3,351 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flex On Me</title>
+    <title>Flex On Me - MVP</title>
     <script src='https://meet.jit.si/external_api.js'></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            font-family: Arial, sans-serif;
             background: #000;
-            overflow: hidden;
+            color: #fff;
         }
-
-        /* Hide default Jitsi container */
-        #jitsi-container-hidden {
-            position: fixed;
-            top: -9999px;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            opacity: 0;
-        }
-
-        /* Setup Screen */
-        .setup-screen {
-            position: fixed;
-            inset: 0;
-            background: #000;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .setup-screen.hidden {
-            display: none;
-        }
-
-        .setup-content {
-            text-align: center;
-            max-width: 500px;
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
             padding: 20px;
         }
-
-        .setup-title {
-            font-size: 48px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 32px;
+        h1 {
+            text-align: center;
         }
-
-        .setup-subtitle {
+        #status {
+            text-align: center;
+            font-size: 18px;
+            margin: 20px 0;
             color: #00ff00;
-            font-size: 18px;
-            margin-bottom: 32px;
         }
-
-        .setup-input {
-            width: 100%;
-            padding: 16px;
-            font-size: 16px;
-            border: 2px solid #333;
-            border-radius: 12px;
-            background: #1a1a1a;
-            color: white;
-            margin-bottom: 24px;
-        }
-
-        .setup-button {
-            width: 100%;
-            padding: 16px;
-            font-size: 18px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .setup-button:hover {
-            transform: scale(1.02);
-        }
-
-        /* Main container - split screen */
-        #main-container {
-            position: fixed;
-            inset: 0;
-            display: none;
-        }
-
-        #main-container.show {
-            display: block;
-        }
-
-        /* Jitsi iframe - FULL SCREEN but styled */
-        #jitsi-container {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        #jitsi-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        /* Overlay UI on top of Jitsi */
-        .overlay-ui {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 10;
-        }
-
-        /* Live indicator */
-        .live-indicator {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: #ef4444;
-            padding: 6px 12px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            animation: pulse 2s infinite;
-            pointer-events: auto;
-        }
-
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            background: white;
-            border-radius: 50%;
-        }
-
-        .live-text {
-            color: white;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-        }
-
-        /* Timer */
-        .timer-container {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            display: none;
-        }
-
-        .timer-container.show {
-            display: block;
-        }
-
-        .timer-glow {
-            position: absolute;
-            inset: -20px;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            border-radius: 50%;
-            filter: blur(40px);
-            opacity: 0.5;
-            animation: pulse 2s infinite;
-        }
-
-        .timer {
-            position: relative;
-            width: 96px;
-            height: 96px;
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(10px);
-            border-radius: 50%;
-            border: 4px solid rgba(255,255,255,0.2);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .timer-text {
-            color: white;
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        /* Control buttons */
-        .control-buttons {
-            position: absolute;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 16px;
-            pointer-events: auto;
-        }
-
-        .control-btn {
-            padding: 12px 24px;
-            border-radius: 24px;
-            border: none;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .control-btn.primary {
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-        }
-
-        .control-btn.secondary {
-            background: rgba(255,255,255,0.1);
-            color: white;
-            backdrop-filter: blur(10px);
-        }
-
-        .control-btn:hover {
-            transform: scale(1.05);
-        }
-
-        .control-btn:active {
-            transform: scale(0.95);
-        }
-
-        /* Status message */
-        .status-message {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(10px);
-            padding: 16px 32px;
-            border-radius: 12px;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            display: none;
-            pointer-events: auto;
-        }
-
-        .status-message.show {
-            display: block;
-        }
-
-        /* Results overlay */
-        .results-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0,0,0,0.8);
-            backdrop-filter: blur(10px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            gap: 24px;
-            pointer-events: auto;
-        }
-
-        .results-overlay.show {
-            display: flex;
-        }
-
-        .result-icon {
-            font-size: 96px;
-        }
-
-        .result-text {
-            color: white;
+        #timer {
+            text-align: center;
             font-size: 48px;
             font-weight: bold;
+            margin: 20px 0;
+            color: #ff0000;
         }
-
-        .result-score {
-            color: rgba(255,255,255,0.7);
+        #jitsi-container {
+            display: none;
+            width: 100%;
+            height: 600px;
+            margin: 20px 0;
+        }
+        #controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .primary {
+            background: #00ff00;
+            color: #000;
+        }
+        .secondary {
+            background: #666;
+            color: #fff;
+        }
+        .danger {
+            background: #ff0000;
+            color: #fff;
+        }
+        .vote-btn {
+            background: #0066ff;
+            color: #fff;
+        }
+        #voting-section {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        #results {
+            display: none;
+            text-align: center;
             font-size: 24px;
+            margin: 20px 0;
         }
-
-        /* Hide Jitsi UI elements via CSS */
-        #jitsi-container iframe {
-            /* This hides most Jitsi chrome */
+        #setup {
+            text-align: center;
+            margin: 40px 0;
+        }
+        input {
+            padding: 10px;
+            font-size: 16px;
+            width: 300px;
+            margin: 10px;
+            border-radius: 4px;
+            border: 1px solid #666;
+        }
+        .hidden {
+            display: none;
+        }
+        .info-box {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+        }
+        .info-box h3 {
+            margin-top: 0;
+            color: #00ff00;
         }
     </style>
 </head>
 <body>
-    <!-- Setup Screen -->
-    <div id="setupScreen" class="setup-screen">
-        <div class="setup-content">
-            <div class="setup-title">💪 FLEX ON ME</div>
-            <div class="setup-subtitle">✅ No signup • No moderator • Pure battle</div>
-            <input type="text" id="roomInput" class="setup-input" placeholder="Enter room name" value="flex-room-123">
-            <button class="setup-button" onclick="joinRoom()">JOIN BATTLE</button>
+    <div id="app">
+        <h1>💪 Flex On Me - MVP (Jitsi Powered)</h1>
+        
+        <div id="setup">
+            <div class="info-box">
+                <h3>✅ 100% FREE - No Signup Required!</h3>
+                <p>Using Jitsi Meet - completely free, no payment info needed.</p>
+            </div>
+            
+            <h2>Quick Setup</h2>
+            <p>Enter a room name (both users must use the same name):</p>
+            <input type="text" id="roomName" placeholder="e.g., flex-room-123" value="flex-room-123">
+            <br>
+            <button class="primary" onclick="joinRoom()">Join Room & Start Flexing</button>
         </div>
-    </div>
 
-    <!-- Main Container -->
-    <div id="main-container">
-        <!-- Jitsi will load here -->
+        <div id="status"></div>
+        <div id="timer"></div>
+        
         <div id="jitsi-container"></div>
 
-        <!-- Overlay UI -->
-        <div class="overlay-ui">
-            <!-- Live Indicator -->
-            <div class="live-indicator">
-                <div class="live-dot"></div>
-                <div class="live-text">LIVE</div>
-            </div>
+        <div id="voting-section">
+            <h2>Who Won?</h2>
+            <button class="vote-btn" onclick="vote('me')">I Won! 🏆</button>
+            <button class="vote-btn" onclick="vote('them')">They Won 😔</button>
+        </div>
 
-            <!-- Timer -->
-            <div class="timer-container" id="timerContainer">
-                <div class="timer-glow"></div>
-                <div class="timer">
-                    <div class="timer-text" id="timerText">30</div>
-                </div>
-            </div>
+        <div id="results"></div>
 
-            <!-- Status Message -->
-            <div class="status-message" id="statusMessage"></div>
-
-            <!-- Control Buttons -->
-            <div class="control-buttons">
-                <button class="control-btn secondary" onclick="leaveRoom()">Leave</button>
-                <button class="control-btn primary" id="startBtn" onclick="startBattle()">START BATTLE</button>
-            </div>
-
-            <!-- Results Overlay -->
-            <div class="results-overlay" id="resultsOverlay">
-                <div class="result-icon" id="resultIcon"></div>
-                <div class="result-text" id="resultText"></div>
-                <div class="result-score" id="resultScore"></div>
-                <button class="control-btn primary" onclick="rematch()">REMATCH</button>
-            </div>
+        <div id="controls" class="hidden">
+            <button class="secondary" onclick="startTimer()">Start 30s Timer</button>
+            <button class="danger" onclick="leaveRoom()">Leave Room</button>
         </div>
     </div>
 
@@ -355,25 +148,35 @@
         let jitsiApi = null;
         let timerInterval = null;
         let timeLeft = 30;
-        let isActive = false;
+        let votes = { me: 0, them: 0 };
+        let hasVoted = false;
         let participantCount = 0;
 
-        function showStatus(message) {
-            const statusEl = document.getElementById('statusMessage');
-            statusEl.textContent = message;
-            statusEl.classList.add('show');
-            setTimeout(() => {
-                statusEl.classList.remove('show');
-            }, 3000);
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+
+        function updateTimer(seconds) {
+            const timerEl = document.getElementById('timer');
+            if (seconds > 0) {
+                timerEl.textContent = seconds;
+                timerEl.style.color = seconds <= 10 ? '#ff0000' : '#00ff00';
+            } else {
+                timerEl.textContent = "TIME'S UP!";
+                timerEl.style.color = '#ff0000';
+            }
         }
 
         function joinRoom() {
-            const roomName = document.getElementById('roomInput').value.trim();
+            const roomName = document.getElementById('roomName').value.trim();
             if (!roomName) {
                 alert('Please enter a room name');
                 return;
             }
 
+            updateStatus('Joining room...');
+
+            // Jitsi configuration
             const domain = 'meet.jit.si';
             const options = {
                 roomName: roomName,
@@ -383,124 +186,146 @@
                 configOverwrite: {
                     startWithAudioMuted: false,
                     startWithVideoMuted: false,
-                    prejoinPageEnabled: false,
-                    disableDeepLinking: true,
-                    disableInviteFunctions: true,
-                    requireDisplayName: false,
-                    hideConferenceSubject: true,
-                    hideConferenceTimer: true
+                    prejoinPageEnabled: false
                 },
                 interfaceConfigOverwrite: {
-                    TOOLBAR_BUTTONS: ['microphone', 'camera', 'hangup'],
-                    SETTINGS_SECTIONS: [],
-                    FILM_STRIP_MAX_HEIGHT: 90,
+                    TOOLBAR_BUTTONS: [
+                        'microphone', 'camera', 'desktop', 'fullscreen',
+                        'fodeviceselection', 'hangup', 'chat', 'settings'
+                    ],
+                    SETTINGS_SECTIONS: ['devices', 'language'],
+                    FILM_STRIP_MAX_HEIGHT: 120,
                     SHOW_JITSI_WATERMARK: false,
-                    SHOW_WATERMARK_FOR_GUESTS: false,
-                    SHOW_BRAND_WATERMARK: false,
-                    SHOW_POWERED_BY: false,
-                    HIDE_INVITE_MORE_HEADER: true,
-                    MOBILE_APP_PROMO: false,
-                    SHOW_CHROME_EXTENSION_BANNER: false,
-                    DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
-                    DEFAULT_BACKGROUND: '#000000'
+                    SHOW_WATERMARK_FOR_GUESTS: false
                 },
                 userInfo: {
                     displayName: 'User-' + Math.floor(Math.random() * 1000)
                 }
             };
 
+            // Create Jitsi meet instance
             jitsiApi = new JitsiMeetExternalAPI(domain, options);
 
-            jitsiApi.addEventListener('videoConferenceJoined', () => {
-                console.log('✅ Joined conference!');
+            // Event listeners
+            jitsiApi.addListener('videoConferenceJoined', () => {
+                console.log('VIDEO CONFERENCE JOINED!');
+                updateStatus('Connected! Waiting for opponent...');
+                document.getElementById('setup').classList.add('hidden');
+                document.getElementById('jitsi-container').style.display = 'block';
+                document.getElementById('controls').classList.remove('hidden');
                 participantCount = 1;
-                document.getElementById('setupScreen').classList.add('hidden');
-                document.getElementById('main-container').classList.add('show');
-                showStatus('Connected! Waiting for opponent...');
             });
 
-            jitsiApi.addEventListener('participantJoined', (participant) => {
-                console.log('👤 Participant joined:', participant);
+            // Backup event - sometimes this fires instead
+            jitsiApi.addListener('readyToClose', () => {
+                console.log('Ready to close event');
+            });
+
+            jitsiApi.addListener('participantJoined', (participant) => {
+                console.log('PARTICIPANT JOINED:', participant);
                 participantCount++;
                 if (participantCount === 2) {
-                    showStatus('Opponent joined! Ready to flex! 💪');
+                    updateStatus('Opponent joined! Ready to flex! 💪');
+                    // Auto-start timer when opponent joins
+                    setTimeout(() => startTimer(), 2000);
                 }
             });
 
-            jitsiApi.addEventListener('participantLeft', (participant) => {
-                console.log('👋 Participant left:', participant);
+            jitsiApi.addListener('participantLeft', (participant) => {
+                console.log('PARTICIPANT LEFT:', participant);
                 participantCount--;
-                if (participantCount < 2 && isActive) {
-                    showStatus('Opponent left the room');
-                    endBattle();
+                if (participantCount < 2) {
+                    updateStatus('Opponent left the room');
+                    stopTimer();
                 }
             });
 
-            jitsiApi.addEventListener('readyToClose', () => {
+            // Add ready event as backup
+            jitsiApi.addListener('ready', () => {
+                console.log('JITSI READY EVENT FIRED!');
+                updateStatus('Connected! Waiting for opponent...');
+                document.getElementById('setup').classList.add('hidden');
+                document.getElementById('jitsi-container').style.display = 'block';
+                document.getElementById('controls').classList.remove('hidden');
+                participantCount = 1;
+            });
+
+            jitsiApi.addListener('readyToClose', () => {
                 leaveRoom();
             });
         }
 
-        function startBattle() {
-            if (participantCount < 2) {
-                showStatus('Waiting for opponent to join...');
-                return;
+        function startTimer() {
+            if (timerInterval) {
+                stopTimer();
             }
 
-            isActive = true;
+            updateStatus('FLEX BATTLE IN PROGRESS! 💪');
             timeLeft = 30;
+            hasVoted = false;
+            votes = { me: 0, them: 0 };
+            document.getElementById('voting-section').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
             
-            document.getElementById('startBtn').style.display = 'none';
-            document.getElementById('timerContainer').classList.add('show');
-            document.getElementById('resultsOverlay').classList.remove('show');
+            updateTimer(timeLeft);
             
             timerInterval = setInterval(() => {
                 timeLeft--;
-                document.getElementById('timerText').textContent = timeLeft;
+                updateTimer(timeLeft);
                 
                 if (timeLeft <= 0) {
-                    endBattle();
+                    stopTimer();
+                    showVoting();
                 }
             }, 1000);
         }
 
-        function endBattle() {
-            clearInterval(timerInterval);
-            isActive = false;
-            
-            document.getElementById('timerContainer').classList.remove('show');
-            
-            // Simulate result (in real version, this would be based on actual votes)
-            const winner = Math.random() > 0.5;
-            showResults(winner);
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
         }
 
-        function showResults(won) {
-            const overlay = document.getElementById('resultsOverlay');
-            const icon = document.getElementById('resultIcon');
-            const text = document.getElementById('resultText');
-            const score = document.getElementById('resultScore');
+        function showVoting() {
+            updateStatus('Time\'s up! Cast your vote!');
+            document.getElementById('voting-section').style.display = 'block';
+        }
 
-            overlay.classList.add('show');
-
-            if (won) {
-                icon.textContent = '🏆';
-                text.textContent = 'YOU WON!';
-                text.style.color = '#00ff00';
-                score.textContent = 'Streak: 1 • Total Wins: 1';
-            } else {
-                icon.textContent = '💀';
-                text.textContent = 'YOU LOST';
-                text.style.color = '#ff0000';
-                score.textContent = 'Better luck next time!';
+        function vote(choice) {
+            if (hasVoted) {
+                alert('You already voted!');
+                return;
             }
 
-            document.getElementById('startBtn').style.display = 'block';
+            hasVoted = true;
+            votes[choice]++;
+            
+            updateStatus('Vote recorded! Waiting for opponent...');
+            
+            // Simulate opponent vote after 2 seconds for testing
+            setTimeout(() => {
+                const opponentVote = Math.random() > 0.5 ? 'me' : 'them';
+                votes[opponentVote === 'me' ? 'them' : 'me']++;
+                showResults();
+            }, 2000);
         }
 
-        function rematch() {
-            document.getElementById('resultsOverlay').classList.remove('show');
-            startBattle();
+        function showResults() {
+            document.getElementById('voting-section').style.display = 'none';
+            const resultsEl = document.getElementById('results');
+            resultsEl.style.display = 'block';
+            
+            if (votes.me > votes.them) {
+                resultsEl.innerHTML = '🏆 YOU WON! 🏆<br><button class="primary" onclick="startTimer()">Next Round</button>';
+                resultsEl.style.color = '#00ff00';
+            } else if (votes.them > votes.me) {
+                resultsEl.innerHTML = '😔 YOU LOST 😔<br><button class="primary" onclick="startTimer()">Rematch?</button>';
+                resultsEl.style.color = '#ff0000';
+            } else {
+                resultsEl.innerHTML = '🤝 TIE! 🤝<br><button class="primary" onclick="startTimer()">Tiebreaker</button>';
+                resultsEl.style.color = '#ffff00';
+            }
         }
 
         function leaveRoom() {
@@ -509,15 +334,15 @@
                 jitsiApi = null;
             }
             
-            clearInterval(timerInterval);
-            isActive = false;
+            stopTimer();
             participantCount = 0;
-            
-            document.getElementById('setupScreen').classList.remove('hidden');
-            document.getElementById('main-container').classList.remove('show');
-            document.getElementById('timerContainer').classList.remove('show');
-            document.getElementById('resultsOverlay').classList.remove('show');
-            document.getElementById('startBtn').style.display = 'block';
+            document.getElementById('setup').classList.remove('hidden');
+            document.getElementById('jitsi-container').style.display = 'none';
+            document.getElementById('controls').classList.add('hidden');
+            document.getElementById('voting-section').style.display = 'none';
+            document.getElementById('results').style.display = 'none';
+            updateStatus('');
+            updateTimer(30);
         }
     </script>
 </body>
