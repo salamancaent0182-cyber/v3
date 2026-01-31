@@ -16,135 +16,113 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             background: #000;
             overflow: hidden;
-            position: fixed;
-            width: 100%;
-            height: 100vh;
         }
 
-        /* Hide Jitsi iframe completely */
-        #jitsi-container {
+        /* Hide default Jitsi container */
+        #jitsi-container-hidden {
             position: fixed;
             top: -9999px;
             left: -9999px;
             width: 1px;
             height: 1px;
             opacity: 0;
-            pointer-events: none;
         }
 
-        /* Video Layout */
-        .video-container {
-            position: absolute;
-            width: 100%;
-            height: 50%;
-            overflow: hidden;
-            background: #1a1a1a;
-        }
-
-        .video-container.top {
-            top: 0;
-        }
-
-        .video-container.bottom {
-            bottom: 0;
-        }
-
-        .video-wrapper {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-
-        video {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .video-container.top video {
-            transform: scaleX(-1);
-        }
-
-        /* Placeholder for video */
-        .video-placeholder {
-            position: absolute;
+        /* Setup Screen */
+        .setup-screen {
+            position: fixed;
             inset: 0;
+            background: #000;
+            z-index: 100;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
-            color: rgba(255,255,255,0.3);
+        }
+
+        .setup-screen.hidden {
+            display: none;
+        }
+
+        .setup-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .setup-title {
             font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 32px;
         }
 
-        /* Gradients over videos */
-        .gradient-overlay {
+        .setup-subtitle {
+            color: #00ff00;
+            font-size: 18px;
+            margin-bottom: 32px;
+        }
+
+        .setup-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 2px solid #333;
+            border-radius: 12px;
+            background: #1a1a1a;
+            color: white;
+            margin-bottom: 24px;
+        }
+
+        .setup-button {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .setup-button:hover {
+            transform: scale(1.02);
+        }
+
+        /* Main container - split screen */
+        #main-container {
+            position: fixed;
+            inset: 0;
+            display: none;
+        }
+
+        #main-container.show {
+            display: block;
+        }
+
+        /* Jitsi iframe - FULL SCREEN but styled */
+        #jitsi-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #jitsi-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Overlay UI on top of Jitsi */
+        .overlay-ui {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            z-index: 1;
-        }
-
-        .video-container.top .gradient-overlay {
-            background: linear-gradient(to bottom, rgba(0,0,0,0.4), transparent 30%, rgba(0,0,0,0.6) 100%);
-        }
-
-        .video-container.bottom .gradient-overlay {
-            background: linear-gradient(to top, rgba(0,0,0,0.4), transparent 30%, rgba(0,0,0,0.6) 100%);
-        }
-
-        /* Center divider */
-        .divider {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
-            transform: translateY(-50%);
             z-index: 10;
-        }
-
-        /* User overlay */
-        .user-overlay {
-            position: absolute;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .user-overlay.top {
-            top: 16px;
-            left: 16px;
-        }
-
-        .user-overlay.bottom {
-            bottom: 16px;
-            left: 16px;
-        }
-
-        .avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .username {
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(10px);
-            padding: 6px 12px;
-            border-radius: 20px;
-            color: white;
-            font-weight: 600;
-            font-size: 14px;
         }
 
         /* Live indicator */
@@ -158,8 +136,8 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            z-index: 10;
             animation: pulse 2s infinite;
+            pointer-events: auto;
         }
 
         .live-dot {
@@ -175,91 +153,9 @@
             font-weight: bold;
         }
 
-        /* Flex meter */
-        .flex-meter {
-            position: absolute;
-            right: 16px;
-            z-index: 10;
-            background: rgba(0,0,0,0.6);
-            backdrop-filter: blur(10px);
-            padding: 8px 16px;
-            border-radius: 20px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.3s;
-        }
-
-        .flex-meter.top {
-            top: 64px;
-        }
-
-        .flex-meter.bottom {
-            bottom: 64px;
-        }
-
-        .flex-meter.winner {
-            background: rgba(34, 197, 94, 0.8);
-            transform: scale(1.1);
-        }
-
-        .flex-meter.loser {
-            background: rgba(239, 68, 68, 0.6);
-            transform: scale(0.9);
-        }
-
-        .flame-icon {
-            font-size: 20px;
-        }
-
-        .score {
-            color: white;
-            font-weight: bold;
-            font-size: 18px;
-        }
-
-        /* Reaction buttons */
-        .reaction-buttons {
-            position: absolute;
-            left: 16px;
-            z-index: 10;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .reaction-buttons.top {
-            top: 96px;
-        }
-
-        .reaction-buttons.bottom {
-            bottom: 96px;
-        }
-
-        .reaction-btn {
-            width: 48px;
-            height: 48px;
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(10px);
-            border: none;
-            border-radius: 50%;
-            font-size: 24px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .reaction-btn:hover:not(:disabled) {
-            background: rgba(0,0,0,0.6);
-            transform: scale(1.1);
-        }
-
-        .reaction-btn:active:not(:disabled) {
-            transform: scale(0.9);
-        }
-
-        .reaction-btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
         }
 
         /* Timer */
@@ -268,7 +164,11 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            z-index: 20;
+            display: none;
+        }
+
+        .timer-container.show {
+            display: block;
         }
 
         .timer-glow {
@@ -300,407 +200,259 @@
             font-weight: bold;
         }
 
-        /* Floating reactions */
-        .floating-reaction {
+        /* Control buttons */
+        .control-buttons {
             position: absolute;
-            z-index: 20;
-            font-size: 32px;
-            pointer-events: none;
-            animation: float 2s ease-out forwards;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 16px;
+            pointer-events: auto;
         }
 
-        @keyframes float {
-            0% {
-                transform: translateY(0) scale(0);
-                opacity: 0;
-            }
-            10% {
-                opacity: 1;
-                transform: translateY(-10px) scale(1);
-            }
-            90% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(-300px) scale(0.5);
-                opacity: 0;
-            }
+        .control-btn {
+            padding: 12px 24px;
+            border-radius: 24px;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn.primary {
+            background: linear-gradient(135deg, #9333ea, #ec4899);
+            color: white;
+        }
+
+        .control-btn.secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Status message */
+        .status-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            padding: 16px 32px;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+            pointer-events: auto;
+        }
+
+        .status-message.show {
+            display: block;
         }
 
         /* Results overlay */
         .results-overlay {
             position: absolute;
             inset: 0;
-            z-index: 30;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
             display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 24px;
+            pointer-events: auto;
         }
 
         .results-overlay.show {
-            display: block;
-        }
-
-        .result-section {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 50%;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.5s;
-        }
-
-        .result-section.top {
-            top: 0;
-        }
-
-        .result-section.bottom {
-            bottom: 0;
-        }
-
-        .result-section.winner-bg {
-            background: rgba(34, 197, 94, 0.2);
-        }
-
-        .result-section.loser-bg {
-            background: rgba(239, 68, 68, 0.2);
-        }
-
-        .result-section.tie-bg {
-            background: rgba(234, 179, 8, 0.2);
-        }
-
-        .result-content {
-            text-align: center;
         }
 
         .result-icon {
             font-size: 96px;
-            margin-bottom: 16px;
         }
 
         .result-text {
             color: white;
-            font-size: 32px;
-            font-weight: bold;
-        }
-
-        .winner-content .result-content {
-            animation: bounce 1s infinite;
-        }
-
-        .loser-content .result-content {
-            opacity: 0.75;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-20px); }
-        }
-
-        /* Control buttons */
-        .control-button {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 40;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            border: none;
-            padding: 16px 48px;
-            border-radius: 30px;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 8px 24px rgba(147, 51, 234, 0.4);
-            transition: all 0.2s;
-        }
-
-        .control-button:hover {
-            transform: translate(-50%, -50%) scale(1.05);
-        }
-
-        .control-button:active {
-            transform: translate(-50%, -50%) scale(0.95);
-        }
-
-        .control-button.pulse {
-            animation: pulse 2s infinite;
-        }
-
-        .control-button.rematch {
-            margin-top: 128px;
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
-        }
-
-        /* Setup screen */
-        .setup-screen {
-            position: absolute;
-            inset: 0;
-            background: #000;
-            z-index: 50;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .setup-screen.hidden {
-            display: none;
-        }
-
-        .setup-content {
-            text-align: center;
-            max-width: 500px;
-            padding: 20px;
-        }
-
-        .setup-title {
             font-size: 48px;
             font-weight: bold;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 32px;
         }
 
-        .setup-input {
-            width: 100%;
-            padding: 16px;
-            font-size: 16px;
-            border: 2px solid #333;
-            border-radius: 12px;
-            background: #1a1a1a;
-            color: white;
-            margin-bottom: 24px;
+        .result-score {
+            color: rgba(255,255,255,0.7);
+            font-size: 24px;
         }
 
-        .setup-button {
-            width: 100%;
-            padding: 16px;
-            font-size: 18px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .setup-button:hover {
-            transform: scale(1.02);
+        /* Hide Jitsi UI elements via CSS */
+        #jitsi-container iframe {
+            /* This hides most Jitsi chrome */
         }
     </style>
 </head>
 <body>
-    <!-- Hidden Jitsi iframe -->
-    <div id="jitsi-container"></div>
-
     <!-- Setup Screen -->
     <div id="setupScreen" class="setup-screen">
         <div class="setup-content">
             <div class="setup-title">💪 FLEX ON ME</div>
+            <div class="setup-subtitle">✅ No signup • No moderator • Pure battle</div>
             <input type="text" id="roomInput" class="setup-input" placeholder="Enter room name" value="flex-room-123">
-            <button class="setup-button" onclick="joinBattle()">JOIN BATTLE</button>
+            <button class="setup-button" onclick="joinRoom()">JOIN BATTLE</button>
         </div>
     </div>
 
-    <!-- Top Video (Local User) -->
-    <div class="video-container top">
-        <div class="video-wrapper">
-            <div class="video-placeholder">👤</div>
-            <video id="localVideo" autoplay muted playsinline style="display:none;"></video>
-            <div class="gradient-overlay"></div>
-        </div>
-        <div class="user-overlay top">
-            <div class="avatar">A</div>
-            <div class="username">You</div>
-        </div>
-        <div class="flex-meter top" id="scoreA">
-            <span class="flame-icon">🔥</span>
-            <span class="score" id="scoreAText">0</span>
-        </div>
-        <div class="reaction-buttons top">
-            <button class="reaction-btn" onclick="addReaction('🔥', 'A')" disabled>🔥</button>
-            <button class="reaction-btn" onclick="addReaction('😂', 'A')" disabled>😂</button>
-            <button class="reaction-btn" onclick="addReaction('💀', 'A')" disabled>💀</button>
-            <button class="reaction-btn" onclick="addReaction('❤️', 'A')" disabled>❤️</button>
-        </div>
-    </div>
+    <!-- Main Container -->
+    <div id="main-container">
+        <!-- Jitsi will load here -->
+        <div id="jitsi-container"></div>
 
-    <!-- Center Divider -->
-    <div class="divider"></div>
+        <!-- Overlay UI -->
+        <div class="overlay-ui">
+            <!-- Live Indicator -->
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                <div class="live-text">LIVE</div>
+            </div>
 
-    <!-- Bottom Video (Remote User) -->
-    <div class="video-container bottom">
-        <div class="video-wrapper">
-            <div class="video-placeholder">👤</div>
-            <video id="remoteVideo" autoplay playsinline style="display:none;"></video>
-            <div class="gradient-overlay"></div>
-        </div>
-        <div class="user-overlay bottom">
-            <div class="avatar">B</div>
-            <div class="username">Opponent</div>
-        </div>
-        <div class="flex-meter bottom" id="scoreB">
-            <span class="flame-icon">🔥</span>
-            <span class="score" id="scoreBText">0</span>
-        </div>
-        <div class="reaction-buttons bottom">
-            <button class="reaction-btn" onclick="addReaction('🔥', 'B')" disabled>🔥</button>
-            <button class="reaction-btn" onclick="addReaction('😂', 'B')" disabled>😂</button>
-            <button class="reaction-btn" onclick="addReaction('💀', 'B')" disabled>💀</button>
-            <button class="reaction-btn" onclick="addReaction('❤️', 'B')" disabled>❤️</button>
-        </div>
-    </div>
+            <!-- Timer -->
+            <div class="timer-container" id="timerContainer">
+                <div class="timer-glow"></div>
+                <div class="timer">
+                    <div class="timer-text" id="timerText">30</div>
+                </div>
+            </div>
 
-    <!-- Live Indicator -->
-    <div class="live-indicator">
-        <div class="live-dot"></div>
-        <div class="live-text">LIVE</div>
-    </div>
+            <!-- Status Message -->
+            <div class="status-message" id="statusMessage"></div>
 
-    <!-- Timer -->
-    <div class="timer-container" id="timerContainer" style="display: none;">
-        <div class="timer-glow"></div>
-        <div class="timer">
-            <div class="timer-text" id="timerText">30</div>
-        </div>
-    </div>
+            <!-- Control Buttons -->
+            <div class="control-buttons">
+                <button class="control-btn secondary" onclick="leaveRoom()">Leave</button>
+                <button class="control-btn primary" id="startBtn" onclick="startBattle()">START BATTLE</button>
+            </div>
 
-    <!-- Start Button -->
-    <button class="control-button pulse" id="startButton" onclick="startBattle()" style="display: none;">
-        START BATTLE
-    </button>
-
-    <!-- Results Overlay -->
-    <div class="results-overlay" id="resultsOverlay">
-        <div class="result-section top" id="resultTop">
-            <div class="result-content" id="resultContentTop"></div>
+            <!-- Results Overlay -->
+            <div class="results-overlay" id="resultsOverlay">
+                <div class="result-icon" id="resultIcon"></div>
+                <div class="result-text" id="resultText"></div>
+                <div class="result-score" id="resultScore"></div>
+                <button class="control-btn primary" onclick="rematch()">REMATCH</button>
+            </div>
         </div>
-        <div class="result-section bottom" id="resultBottom">
-            <div class="result-content" id="resultContentBottom"></div>
-        </div>
-        <button class="control-button rematch" onclick="rematch()">REMATCH</button>
     </div>
 
     <script>
         let jitsiApi = null;
-        let timeLeft = 30;
         let timerInterval = null;
+        let timeLeft = 30;
         let isActive = false;
-        let scores = { A: 0, B: 0 };
         let participantCount = 0;
-        let localStream = null;
-        let remoteStream = null;
 
-        async function joinBattle() {
+        function showStatus(message) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.classList.add('show');
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 3000);
+        }
+
+        function joinRoom() {
             const roomName = document.getElementById('roomInput').value.trim();
             if (!roomName) {
                 alert('Please enter a room name');
                 return;
             }
 
-            try {
-                // Get local media first
-                localStream = await navigator.mediaDevices.getUserMedia({ 
-                    video: true, 
-                    audio: true 
-                });
-                
-                document.getElementById('localVideo').srcObject = localStream;
-                document.getElementById('localVideo').style.display = 'block';
-                document.querySelector('.video-container.top .video-placeholder').style.display = 'none';
+            const domain = 'meet.jit.si';
+            const options = {
+                roomName: roomName,
+                width: '100%',
+                height: '100%',
+                parentNode: document.getElementById('jitsi-container'),
+                configOverwrite: {
+                    startWithAudioMuted: false,
+                    startWithVideoMuted: false,
+                    prejoinPageEnabled: false,
+                    disableDeepLinking: true,
+                    disableInviteFunctions: true,
+                    requireDisplayName: false,
+                    hideConferenceSubject: true,
+                    hideConferenceTimer: true
+                },
+                interfaceConfigOverwrite: {
+                    TOOLBAR_BUTTONS: ['microphone', 'camera', 'hangup'],
+                    SETTINGS_SECTIONS: [],
+                    FILM_STRIP_MAX_HEIGHT: 90,
+                    SHOW_JITSI_WATERMARK: false,
+                    SHOW_WATERMARK_FOR_GUESTS: false,
+                    SHOW_BRAND_WATERMARK: false,
+                    SHOW_POWERED_BY: false,
+                    HIDE_INVITE_MORE_HEADER: true,
+                    MOBILE_APP_PROMO: false,
+                    SHOW_CHROME_EXTENSION_BANNER: false,
+                    DISABLE_JOIN_LEAVE_NOTIFICATIONS: true,
+                    DEFAULT_BACKGROUND: '#000000'
+                },
+                userInfo: {
+                    displayName: 'User-' + Math.floor(Math.random() * 1000)
+                }
+            };
 
-                // Create hidden Jitsi instance
-                const domain = 'meet.jit.si';
-                const options = {
-                    roomName: roomName,
-                    width: '1px',
-                    height: '1px',
-                    parentNode: document.getElementById('jitsi-container'),
-                    configOverwrite: {
-                        startWithAudioMuted: false,
-                        startWithVideoMuted: false,
-                        prejoinPageEnabled: false,
-                        disableDeepLinking: true
-                    },
-                    interfaceConfigOverwrite: {
-                        TOOLBAR_BUTTONS: [],
-                        SETTINGS_SECTIONS: [],
-                        SHOW_JITSI_WATERMARK: false,
-                        SHOW_WATERMARK_FOR_GUESTS: false,
-                        DISABLE_VIDEO_BACKGROUND: true,
-                        filmStripOnly: false,
-                        HIDE_INVITE_MORE_HEADER: true
-                    },
-                    userInfo: {
-                        displayName: 'User-' + Math.floor(Math.random() * 1000)
-                    }
-                };
+            jitsiApi = new JitsiMeetExternalAPI(domain, options);
 
-                jitsiApi = new JitsiMeetExternalAPI(domain, options);
+            jitsiApi.addEventListener('videoConferenceJoined', () => {
+                console.log('✅ Joined conference!');
+                participantCount = 1;
+                document.getElementById('setupScreen').classList.add('hidden');
+                document.getElementById('main-container').classList.add('show');
+                showStatus('Connected! Waiting for opponent...');
+            });
 
-                jitsiApi.addEventListener('videoConferenceJoined', () => {
-                    console.log('Joined!');
-                    participantCount = 1;
-                    document.getElementById('setupScreen').classList.add('hidden');
-                    document.getElementById('startButton').style.display = 'block';
-                });
+            jitsiApi.addEventListener('participantJoined', (participant) => {
+                console.log('👤 Participant joined:', participant);
+                participantCount++;
+                if (participantCount === 2) {
+                    showStatus('Opponent joined! Ready to flex! 💪');
+                }
+            });
 
-                jitsiApi.addEventListener('participantJoined', (participant) => {
-                    console.log('Participant joined:', participant);
-                    participantCount++;
-                });
+            jitsiApi.addEventListener('participantLeft', (participant) => {
+                console.log('👋 Participant left:', participant);
+                participantCount--;
+                if (participantCount < 2 && isActive) {
+                    showStatus('Opponent left the room');
+                    endBattle();
+                }
+            });
 
-                jitsiApi.addEventListener('participantLeft', (participant) => {
-                    console.log('Participant left:', participant);
-                    participantCount--;
-                });
-
-                // Listen for remote video tracks
-                jitsiApi.addEventListener('videoConferenceJoined', async () => {
-                    // Try to get remote stream from Jitsi
-                    const iframe = document.querySelector('#jitsi-container iframe');
-                    if (iframe) {
-                        try {
-                            const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-                            const videos = iframeDoc.querySelectorAll('video');
-                            videos.forEach(video => {
-                                if (video.srcObject && video.srcObject !== localStream) {
-                                    document.getElementById('remoteVideo').srcObject = video.srcObject;
-                                    document.getElementById('remoteVideo').style.display = 'block';
-                                    document.querySelector('.video-container.bottom .video-placeholder').style.display = 'none';
-                                }
-                            });
-                        } catch (e) {
-                            console.log('Cannot access iframe due to CORS');
-                        }
-                    }
-                });
-
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Failed to access camera/microphone');
-            }
+            jitsiApi.addEventListener('readyToClose', () => {
+                leaveRoom();
+            });
         }
 
         function startBattle() {
+            if (participantCount < 2) {
+                showStatus('Waiting for opponent to join...');
+                return;
+            }
+
             isActive = true;
             timeLeft = 30;
-            scores = { A: 0, B: 0 };
-            updateScores();
             
-            document.getElementById('startButton').style.display = 'none';
-            document.getElementById('timerContainer').style.display = 'block';
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('timerContainer').classList.add('show');
             document.getElementById('resultsOverlay').classList.remove('show');
-            
-            enableReactionButtons(true);
             
             timerInterval = setInterval(() => {
                 timeLeft--;
@@ -715,78 +467,57 @@
         function endBattle() {
             clearInterval(timerInterval);
             isActive = false;
-            enableReactionButtons(false);
             
-            document.getElementById('timerContainer').style.display = 'none';
+            document.getElementById('timerContainer').classList.remove('show');
             
-            const winner = scores.A > scores.B ? 'A' : scores.B > scores.A ? 'B' : 'tie';
+            // Simulate result (in real version, this would be based on actual votes)
+            const winner = Math.random() > 0.5;
             showResults(winner);
         }
 
-        function showResults(winner) {
+        function showResults(won) {
             const overlay = document.getElementById('resultsOverlay');
-            const topSection = document.getElementById('resultTop');
-            const bottomSection = document.getElementById('resultBottom');
-            const topContent = document.getElementById('resultContentTop');
-            const bottomContent = document.getElementById('resultContentBottom');
+            const icon = document.getElementById('resultIcon');
+            const text = document.getElementById('resultText');
+            const score = document.getElementById('resultScore');
 
             overlay.classList.add('show');
 
-            if (winner === 'A') {
-                topSection.className = 'result-section top winner-bg winner-content';
-                bottomSection.className = 'result-section bottom loser-bg loser-content';
-                topContent.innerHTML = '<div class="result-icon">🏆</div><div class="result-text">WINNER!</div>';
-                bottomContent.innerHTML = '<div class="result-icon">💀</div><div class="result-text">Defeated</div>';
-                document.getElementById('scoreA').classList.add('winner');
-                document.getElementById('scoreB').classList.add('loser');
-            } else if (winner === 'B') {
-                topSection.className = 'result-section top loser-bg loser-content';
-                bottomSection.className = 'result-section bottom winner-bg winner-content';
-                topContent.innerHTML = '<div class="result-icon">💀</div><div class="result-text">Defeated</div>';
-                bottomContent.innerHTML = '<div class="result-icon">🏆</div><div class="result-text">WINNER!</div>';
-                document.getElementById('scoreB').classList.add('winner');
-                document.getElementById('scoreA').classList.add('loser');
+            if (won) {
+                icon.textContent = '🏆';
+                text.textContent = 'YOU WON!';
+                text.style.color = '#00ff00';
+                score.textContent = 'Streak: 1 • Total Wins: 1';
             } else {
-                topSection.className = 'result-section top tie-bg';
-                bottomSection.className = 'result-section bottom tie-bg';
-                topContent.innerHTML = '<div class="result-icon">⚡</div><div class="result-text">TIE!</div>';
-                bottomContent.innerHTML = '<div class="result-icon">⚡</div><div class="result-text">TIE!</div>';
+                icon.textContent = '💀';
+                text.textContent = 'YOU LOST';
+                text.style.color = '#ff0000';
+                score.textContent = 'Better luck next time!';
             }
+
+            document.getElementById('startBtn').style.display = 'block';
         }
 
         function rematch() {
-            document.getElementById('scoreA').classList.remove('winner', 'loser');
-            document.getElementById('scoreB').classList.remove('winner', 'loser');
+            document.getElementById('resultsOverlay').classList.remove('show');
             startBattle();
         }
 
-        function addReaction(emoji, user) {
-            if (!isActive) return;
-
-            scores[user] += 10;
-            updateScores();
-
-            const reaction = document.createElement('div');
-            reaction.className = 'floating-reaction';
-            reaction.textContent = emoji;
-            reaction.style.left = `${20 + Math.random() * 60}%`;
-            reaction.style[user === 'A' ? 'top' : 'bottom'] = '25%';
+        function leaveRoom() {
+            if (jitsiApi) {
+                jitsiApi.dispose();
+                jitsiApi = null;
+            }
             
-            document.body.appendChild(reaction);
+            clearInterval(timerInterval);
+            isActive = false;
+            participantCount = 0;
             
-            setTimeout(() => {
-                reaction.remove();
-            }, 2000);
-        }
-
-        function updateScores() {
-            document.getElementById('scoreAText').textContent = scores.A;
-            document.getElementById('scoreBText').textContent = scores.B;
-        }
-
-        function enableReactionButtons(enabled) {
-            const buttons = document.querySelectorAll('.reaction-btn');
-            buttons.forEach(btn => btn.disabled = !enabled);
+            document.getElementById('setupScreen').classList.remove('hidden');
+            document.getElementById('main-container').classList.remove('show');
+            document.getElementById('timerContainer').classList.remove('show');
+            document.getElementById('resultsOverlay').classList.remove('show');
+            document.getElementById('startBtn').style.display = 'block';
         }
     </script>
 </body>
